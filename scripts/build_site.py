@@ -189,11 +189,9 @@ def site_nav(root, open_mfr=None):
         out += f'<div class="nav-label">{lab}</div>'
         for b in brands:
             links = "".join(f'<a href="{root}{url_path(h)}">{esc(mdl)}</a>' for mdl, h in by[b])
-            op = " open" if b == open_mfr else ""
-            out += (f'<details class="acc"{op}><summary>{esc(b)}<span class="cnt">{len(by[b])}개 모델</span></summary>'
-                    f'<div class="acc-body">{links}</div></details>')
-    return (f'<nav class="site-nav" aria-label="차종별 규격 바로가기">'
-            f'<h2>차종별 규격 바로가기</h2>{out}</nav>')
+            out += f'<div class="nav-mfr"><strong>{esc(b)}</strong><div class="acc-body">{links}</div></div>'
+    return (f'<nav class="site-nav" aria-label="차종별 규격 바로가기"><details>'
+            f'<summary>차종별 규격 바로가기</summary><div class="nav-body">{out}</div></details></nav>')
 
 
 def page(root, title, desc, canon_rel, main_html, kind, preload):
