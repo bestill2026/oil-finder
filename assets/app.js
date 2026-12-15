@@ -15,6 +15,7 @@ const YEAR_CODE = {A:2010,B:2011,C:2012,D:2013,E:2014,F:2015,G:2016,H:2017,J:201
 const $ = s => document.querySelector(s);
 const ROOT = (typeof PAGE_ROOT !== "undefined") ? PAGE_ROOT : "";
 const PRELOAD = (typeof PRELOAD_ID !== "undefined") ? PRELOAD_ID : null;
+const PAGE = (typeof PAGE_KIND !== "undefined") ? PAGE_KIND : "index";
 
 function showToast(msg){
   let t = document.getElementById("toast");
@@ -35,8 +36,9 @@ async function shareResult(v){
   const oe = v.filters.find(f=>f.brand.includes("OE")) || v.filters[0];
   const text = v.oil.visc
     ? `${name} ${v.engine} — 엔진오일 ${v.oil.visc}${v.oil.cap ? " "+v.oil.cap+"L" : ""}${oe ? " / 오일필터 "+oe.pn : ""}`
-    : `${name} ${v.engine} 엔진오일·오일필터 규격`;
-  const data = {title: `${name} 엔진오일·오일필터 규격`, text, url};
+    : `${name} ${v.engine} 부품 규격`;
+  const data = {title: `${name} 엔진오일·부품 규격 | 마이카핏`, text, url};
+  track("share_click", {vehicle: name, method: navigator.share ? "native" : "copy"});
   if(navigator.share){
     try{ await navigator.share(data); return; }
     catch(e){ if(e && e.name === "AbortError") return; }
@@ -51,6 +53,7 @@ function scrollToCard(){
   document.getElementById("finder-card").scrollIntoView({behavior:"smooth", block:"start"});
 }
 function goStep(step){
+  track("view_step_" + step);
   STEPS.forEach(s=>{
     const el = document.getElementById("step-"+s);
     if(el) el.classList.toggle("hidden", s!==step);
@@ -75,7 +78,8 @@ function renderSummary(){
   const bar = $("#sum-bar");
   bar.classList.toggle("hidden", chips.length===0);
   bar.innerHTML = chips.map(c=>
-    `<button class="sum-chip" data-step="${c.step}">${c.label} <span class="edit">수정</span></button>`).join("");
+    `<button class="sum-chip" data-step="${c.step}">${c.label} <span class="edit">수정</span></button>`).join("")
+    + (chips.length ? '<button class="sum-restart" id="sum-restart" title="처음부터 다시 검색">&#8634; 다시 검색</button>' : "");
   bar.querySelectorAll(".sum-chip").forEach(b=>{
     b.addEventListener("click", ()=>{
       const step = b.dataset.step;
@@ -105,6 +109,7 @@ function renderMfrs(){
     b.addEventListener("click", ()=>{
       resetFrom("mfr");
       sel.mfr = b.dataset.mfr;
+      track("select_maker", {maker: sel.mfr});
       $("#mfr-choices").querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed", x===b));
       renderModels();
       goStep("model");
@@ -128,6 +133,7 @@ function renderModels(){
     b.addEventListener("click", ()=>{
       resetFrom("model");
       sel.model = b.dataset.model;
+      track("select_model", {maker: sel.mfr, model: sel.model});
       $("#model-choices").querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed", x===b));
       renderYearStep();
       goStep("year");
@@ -144,11 +150,13 @@ function renderYearStep(){
   selEl.onchange = ()=>{
     if(!selEl.value) return;
     sel.year = +selEl.value; sel.yearKnown = true;
+    track("select_year", {year: sel.year});
     renderEngines(sel.year);
     goStep("engine");
   };
   $("#year-unknown").onclick = ()=>{
     sel.year = null; sel.yearKnown = false;
+    track("select_year_unknown", {maker: sel.mfr, model: sel.model});
     renderEngines(null, true);
     goStep("engine");
   };
@@ -187,6 +195,7 @@ function renderEngines(year, showVinNudge){
   let list = DATA.filter(v=>v.mfr===sel.mfr && v.model===sel.model);
   if(year) list = list.filter(v=>v.ys<=year && (v.ye===null || v.ye>=year));
   if(!list.length){
+    track("no_data", {maker: sel.mfr, model: sel.model, year: year || 0});
     $("#engine-list").innerHTML = `<p class="hint">${year}년식 ${sel.model} 데이터는 아직 준비 중이에요. 요약 바의 연식을 눌러 "잘 모르겠어요"로 전체 세대를 보거나, 취급설명서를 확인해 주세요.</p>` + NUDGE("go-vin-empty");
     bindNudge("go-vin-empty");
     return;
@@ -213,6 +222,7 @@ function decodeVIN(){
   const mfr = WMI[raw.slice(0,3)] || null;
   const year = YEAR_CODE[raw[9]] || null;
   if(!mfr){
+    track("vin_decode", {ok: 0});
     out.innerHTML = `<div class="info-box blue">제조사 코드 <strong>${raw.slice(0,3)}</strong>는 아직 등록되지 않았어요. "차종으로 찾기"에서 직접 선택해 주세요.</div>`;
     return;
   }
@@ -225,6 +235,7 @@ function decodeVIN(){
       const row = engineRow(v);
       return row.replace('<span class="en">', `<span class="en">${v.model} · `);
     }).join("")}</div>` : ""}`;
+  track("vin_decode", {ok: 1, candidates: cands.length});
   bindEngineList(out, true);
 }
 $("#vin-btn").addEventListener("click", decodeVIN);
@@ -284,6 +295,81 @@ function bindPnChips(){
   });
 }
 
+// ── 부품 섹션 (에어컨필터·와이퍼 — 동급 카드) + 부품 네비 ──
+let extraSel = {};   // {부품종류: 선택 키}
+function extraSectionHTML(v, tp){
+  const items = (v.extras || {})[tp] || [];
+  if(!items.length) return "";
+  const anyEst = items.some(i=>!i.v);
+  return `<div class="spec-section" id="sec-${tp}">
+        <div class="sec-title">${tp}</div>
+        <div id="extra-body-${tp}"></div>
+        ${anyEst ? '<div class="est-caption">추정 규격 — 장착 전 확인해 주세요</div>' : ""}
+      </div>`;
+}
+function renderExtraBody(tp){
+  const area = document.getElementById("extra-body-" + tp);
+  if(!area) return;
+  const items = resultVehicle.extras[tp] || [];
+  if(tp === "와이퍼"){
+    const cur = items.find(i=>i.label === extraSel[tp]) || items[0];
+    const d = items.find(i=>i.label==="운전석"), p = items.find(i=>i.label==="조수석");
+    const hero = d && p ? `${parseInt(d.pn)} / ${parseInt(p.pn)} mm` : cur.pn;
+    area.innerHTML = `
+      <div class="visc-line"><span class="visc-value">${hero}</span>
+        <span class="visc-badge">규격 사이즈</span></div>
+      <div class="pn-list">
+        ${items.map(i=>`<button class="pn-item" aria-pressed="${i===cur}" data-key="${i.label}">
+          <span class="pn-brand">${i.label}</span><span class="pn-num">${i.pn}</span></button>`).join("")}
+      </div>
+      ${stripHTML(PRODUCT_CACHE[cur.pn+" 와이퍼"],
+        "https://www.coupang.com/np/search?q="+encodeURIComponent(cur.pn+" 와이퍼"))}`;
+  } else {
+    const oe = items.find(i=>(i.brand||"").includes("OE")) || items[0];
+    const cur = items.find(i=>i.pn === extraSel[tp]) || null;
+    const strip = cur ? (PRODUCT_CACHE[cur.pn+" "+tp] || [])
+                      : items.flatMap(i=>PRODUCT_CACHE[i.pn+" "+tp] || []);
+    const searchPn = cur ? cur.pn : oe.pn;
+    area.innerHTML = `
+      <div class="visc-line"><span class="visc-value">${oe.pn}</span>
+        ${(oe.brand||"").includes("OE") ? '<span class="visc-badge">순정(OE) 품번</span>' : ""}</div>
+      <div class="pn-list">
+        ${items.map(i=>`<button class="pn-item" aria-pressed="${!!cur && i.pn===cur.pn}" data-key="${i.pn}">
+          <span class="pn-brand">${i.brand ?? ""}</span><span class="pn-num">${i.pn}</span></button>`).join("")}
+      </div>
+      ${stripHTML(strip,
+        "https://www.coupang.com/np/search?q="+encodeURIComponent(searchPn+" "+tp))}`;
+  }
+  area.querySelectorAll(".pn-item").forEach(b=>b.addEventListener("click", ()=>{
+    extraSel[tp] = (tp !== "와이퍼" && extraSel[tp] === b.dataset.key) ? null : b.dataset.key;
+    renderExtraBody(tp);
+  }));
+}
+function partNavHTML(v){
+  const parts = [["all","전체"], ["oil","엔진오일"], ["filter","오일필터"]];
+  for(const tp of ["에어컨필터","와이퍼"])
+    if((v.extras || {})[tp]) parts.push([tp, tp]);
+  return `<nav class="part-nav" id="part-nav" aria-label="부품 바로가기">
+    ${parts.map(([k,l],i)=>`<button class="chip" aria-pressed="${i===0}" data-target="${k}">${l}</button>`).join("")}
+  </nav>`;
+}
+function bindPartNav(){
+  document.querySelectorAll("#part-nav .chip").forEach(b=>b.addEventListener("click", ()=>{
+    document.querySelectorAll("#part-nav .chip").forEach(x=>
+      x.setAttribute("aria-pressed", x === b));
+    const k = b.dataset.target;
+    track("nav_chip", {target: k});
+    const el = k === "all" ? document.querySelector(".result-card")
+                           : document.getElementById("sec-" + k);
+    if(el) el.scrollIntoView({behavior:"smooth", block:"start"});
+  }));
+}
+function resetAll(){ track("restart"); location.href = ROOT ? new URL(ROOT, location.href).href : location.pathname; }
+document.addEventListener("click", e => {
+  if(e.target.closest("#sum-restart")) resetAll();
+  if(e.target.closest("#brand-home")){ e.preventDefault(); resetAll(); }
+});
+
 function showResult(id, opts){
   opts = opts || {};
   const v = DATA.find(x=>x.id===id);
@@ -309,8 +395,8 @@ function showResult(id, opts){
       ${v.path ? '<button class="share-btn" id="share-btn" type="button" aria-label="이 결과 공유하기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>공유하기</button>' : ""}
     </div>
     <div class="result-body">
-
-      <div class="spec-section">
+      ${partNavHTML(v)}
+      <div class="spec-section" id="sec-oil">
         <div class="sec-title">엔진오일</div>
         <div class="visc-line">
           <span class="visc-value">${o.visc ?? "N/A"}</span>
@@ -322,7 +408,7 @@ function showResult(id, opts){
 
       <div class="section-divider"></div>
 
-      <div class="spec-section">
+      <div class="spec-section" id="sec-filter">
         <div class="sec-title">오일필터</div>
         <div class="visc-line">
           <span class="visc-value">${oe ? oe.pn : (v.filters[0] ? v.filters[0].pn : "확인 필요")}</span>
@@ -336,6 +422,8 @@ function showResult(id, opts){
         </div>
         <div id="filter-strip-area"></div>
       </div>
+      ${extraSectionHTML(v, "에어컨필터")}
+      ${extraSectionHTML(v, "와이퍼")}
 
       <div class="trust ${o.verified ? "v":"e"}">
         <span class="badge">${o.verified ? "검증됨":"추정치"}</span>
@@ -345,14 +433,29 @@ function showResult(id, opts){
       </div>
     </div>
   </section>`;
+  track("view_result", {maker: v.mfr, model: v.model, gen: v.gen || "",
+    engine: v.engine, fuel: v.fuel, oil_verified: v.oil.verified ? 1 : 0});
   resultVehicle = v;
   const sb = document.getElementById("share-btn");
   if(sb) sb.addEventListener("click", ()=>shareResult(v));
   selectedPn = null;
+  extraSel = {};
   bindPnChips();
   renderFilterProducts();
+  Object.keys(v.extras || {}).forEach(tp => renderExtraBody(tp));
+  bindPartNav();
   if(!opts.noScroll) $("#result").scrollIntoView({behavior:"smooth", block:"start"});
 }
 
 renderMfrs();
 if(PRELOAD !== null && DATA.some(x=>x.id===PRELOAD)) showResult(PRELOAD, {noScroll:true});
+
+// ── 쿠팡 아웃바운드 클릭 (위임 리스너) ──
+document.addEventListener("click", e => {
+  const a = e.target.closest('a[href*="coupang.com"]');
+  if(a) track("click_coupang", {
+    vehicle: resultVehicle ? resultVehicle.mfr + " " + resultVehicle.model + " " + (resultVehicle.gen||"") : "",
+    text: (a.textContent || "").trim().slice(0, 40)
+  });
+});
+if(PAGE === "index") track("view_step_maker");
