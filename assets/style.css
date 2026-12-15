@@ -1,0 +1,213 @@
+/* ── G마켓 산스 ── */
+@font-face{font-family:'GmarketSans';font-weight:500;font-style:normal;
+  src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansMedium.woff') format('woff')}
+@font-face{font-family:'GmarketSans';font-weight:700;font-style:normal;
+  src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansBold.woff') format('woff')}
+
+/* ── GDS Foundation 토큰 ── */
+:root{
+  --green-700:#018600; --green-600:#01A900; --green-500:#00C400; --green-100:#A5F4A0; --green-50:#E5FCE3;
+  --blue-700:#0048C8; --blue-500:#067DFD; --blue-50:#EEF7FF;
+  --red-500:#EF2B2A; --red-50:#FFF5F5;
+  --orange-700:#B43200; --orange-500:#F9560E; --orange-50:#FFF6F2;
+  --cta:#0028AC;
+  --g900:#222222; --g800:#424242; --g700:#616161; --g500:#9E9E9E; --g400:#BDBDBD;
+  --g300:#E0E0E0; --g200:#EEEEEE; --g100:#F5F5F5; --g50:#FAFAFA;
+  --font-brand:'GmarketSans','Apple SD Gothic Neo','Noto Sans KR',sans-serif;
+  --font-body:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-body);background:var(--g100);color:var(--g900);
+  min-height:100vh;padding:0 0 64px;font-size:15px;line-height:1.5}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+
+/* ── 헤더 ── */
+header{background:#fff;border-bottom:1px solid var(--g200);padding:18px 0 16px;margin-bottom:16px}
+header .wrap{display:flex;flex-direction:column;gap:4px}
+.brand{font-family:var(--font-brand);font-weight:700;font-size:22px;color:var(--g900);letter-spacing:-.01em}
+.brand .dot{color:var(--green-500)}
+.tagline{font-size:13px;color:var(--g700)}
+
+/* ── 카드 공통 ── */
+.card{background:#fff;border:1px solid var(--g300);border-radius:8px;overflow:hidden}
+
+/* ── 탭 (GDS Tabs: 언더라인) ── */
+.tabs{display:flex;border-bottom:1px solid var(--g200)}
+.tab{flex:1;padding:14px 8px;text-align:center;cursor:pointer;background:#fff;border:none;
+  font-family:var(--font-body);font-size:15px;font-weight:500;color:var(--g500);
+  border-bottom:2px solid transparent;transition:color .15s}
+.tab[aria-selected="true"]{color:var(--g900);font-weight:700;border-bottom-color:var(--g900)}
+.tab:focus-visible{outline:2px solid var(--cta);outline-offset:-2px}
+.panel{padding:20px 16px}
+
+/* ── 선택 요약 바 (sticky) ── */
+.sum-bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:6px;
+  background:#fff;padding:0 0 12px;margin-bottom:14px;border-bottom:1px solid var(--g200)}
+.sum-chip{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;
+  border:1px solid var(--green-500);background:var(--green-50);color:var(--green-700);
+  font-size:13px;font-weight:700;cursor:pointer;font-family:var(--font-body);transition:all .15s}
+.sum-chip .edit{font-weight:400;font-size:11px;color:var(--green-600)}
+.sum-chip:hover{background:#fff}
+.sum-chip:focus-visible{outline:2px solid var(--cta);outline-offset:2px}
+
+/* ── 스텝 라벨 ── */
+.step-label{display:block;font-size:12px;font-weight:700;color:var(--g700);margin-bottom:8px}
+.step-label .num{color:var(--green-600)}
+
+/* ── 칩 (GDS Chips: 선택 시 그린) ── */
+.choices{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.choices .group-block{width:100%}
+.group-chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+.chip{padding:8px 14px;border:1px solid var(--g300);border-radius:999px;background:#fff;
+  cursor:pointer;font-family:var(--font-body);font-size:14px;color:var(--g800);transition:all .15s}
+.chip:hover{border-color:var(--g500)}
+.chip[aria-pressed="true"]{background:var(--green-50);border-color:var(--green-500);
+  color:var(--green-700);font-weight:700}
+.chip:focus-visible{outline:2px solid var(--cta);outline-offset:2px}
+
+/* ── 드롭다운 (GDS Dropdowns) ── */
+select.chip{border-radius:8px;padding:10px 32px 10px 12px;appearance:none;
+  background:#fff url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="12" height="8" viewBox="0 0 12 8"><path d="M1 1l5 5 5-5" stroke="%23616161" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>') no-repeat right 12px center}
+
+/* ── 엔진 리스트 (GDS Lists) ── */
+.engine-list{display:flex;flex-direction:column;gap:8px;margin-bottom:4px}
+.gen-head{font-size:12px;font-weight:700;color:var(--g500);margin:8px 0 2px}
+.engine-item{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;
+  padding:14px;border:1px solid var(--g300);border-radius:8px;background:#fff;cursor:pointer;
+  text-align:left;font-family:var(--font-body);transition:border-color .15s}
+.engine-item:hover{border-color:var(--g900)}
+.engine-item:focus-visible{outline:2px solid var(--cta);outline-offset:2px}
+.engine-item .en{font-weight:700;font-size:14px;color:var(--g900)}
+.engine-item .meta{color:var(--g500);font-size:12px;margin-top:3px}
+.fuel{font-size:11px;font-weight:700;padding:4px 8px;border-radius:4px;
+  background:var(--g100);color:var(--g700);white-space:nowrap}
+.fuel.hev{background:var(--green-50);color:var(--green-700)}
+.fuel.dsl{background:var(--g800);color:#fff}
+
+/* ── VIN 패널 (GDS Text Fields + CTA Button) ── */
+.vin-row{display:flex;gap:8px}
+.vin-input{flex:1;padding:12px 14px;border:1px solid var(--g300);border-radius:8px;
+  font-family:var(--font-body);font-size:15px;font-weight:600;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--g900);background:#fff}
+.vin-input::placeholder{color:var(--g400);font-weight:400}
+.vin-input:focus{outline:none;border-color:var(--g900)}
+.btn-cta{padding:12px 20px;border:none;border-radius:8px;cursor:pointer;
+  font-family:var(--font-body);font-weight:700;font-size:15px;background:var(--cta);color:#fff;
+  transition:opacity .15s}
+.btn-cta:hover{opacity:.9}
+.btn-cta:focus-visible{outline:2px solid var(--g900);outline-offset:2px}
+.vin-help{margin-top:10px;font-size:12px;color:var(--g500);line-height:1.6}
+.info-box{margin-top:14px;padding:12px 14px;border-radius:8px;font-size:13px;line-height:1.6}
+.info-box.blue{background:var(--blue-50);color:var(--blue-700)}
+.info-box.red{background:var(--red-50);color:var(--red-500)}
+.info-box strong{font-weight:700}
+
+/* ── VIN 유도 배너 (GDS Info boxes: Informative) ── */
+.vin-nudge{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px;
+  padding:12px 14px;border-radius:8px;background:var(--blue-50);
+  font-size:13px;line-height:1.55;color:var(--g800)}
+.vin-nudge strong{color:var(--blue-700)}
+.vin-nudge .go{padding:8px 14px;border:1px solid var(--cta);border-radius:8px;background:#fff;
+  color:var(--cta);cursor:pointer;font-family:var(--font-body);font-weight:700;font-size:13px;
+  white-space:nowrap;transition:all .15s}
+.vin-nudge .go:hover{background:var(--cta);color:#fff}
+.hint{color:var(--g700);font-size:13px;padding:8px 0}
+
+/* ── 결과 카드 ── */
+.result-card{margin-top:16px;background:#fff;border:1px solid var(--g300);border-radius:8px;
+  overflow:hidden}
+.result-head{padding:18px 16px 14px;border-bottom:1px solid var(--g200)}
+.result-title{font-family:var(--font-brand);font-weight:700;font-size:18px;color:var(--g900)}
+.result-sub{font-size:13px;color:var(--g700);margin-top:4px}
+.result-body{padding:16px}
+.sec-title{font-size:14px;font-weight:700;color:var(--g900);margin-bottom:10px}
+.sec-title .caption{font-weight:400;font-size:12px;color:var(--g500);margin-left:6px}
+
+/* 점도 = 가격급 강조 (GDS: 가격은 Black) */
+.visc-line{display:flex;align-items:baseline;gap:8px;margin-bottom:12px}
+.visc-value{font-family:var(--font-brand);font-weight:700;font-size:28px;color:#000}
+.visc-badge{font-size:11px;font-weight:700;padding:4px 8px;border-radius:4px;
+  background:var(--green-50);color:var(--green-700)}
+
+.spec-list{border-top:1px solid var(--g200)}
+.spec-row{display:flex;justify-content:space-between;gap:14px;padding:10px 0;
+  border-bottom:1px solid var(--g200);font-size:14px}
+.spec-row dt{color:var(--g700);white-space:nowrap}
+.spec-row dd{font-weight:700;color:var(--g900);text-align:right}
+
+/* ── 상품 카드 (GDS Item cards) ── */
+.prod-strip{display:flex;gap:12px;overflow-x:auto;padding:14px 0 6px;scroll-snap-type:x mandatory}
+.prod-card{flex:0 0 156px;scroll-snap-align:start;display:flex;flex-direction:column;gap:6px;
+  text-decoration:none;color:var(--g900);transition:transform .15s}
+.prod-card:hover{transform:translateY(-2px)}
+.prod-thumb{height:112px;border-radius:8px;background:var(--g50);border:1px solid var(--g200);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-brand);font-weight:700;font-size:14px;color:var(--g400)}
+.prod-name{font-size:13px;line-height:1.45;color:var(--g900);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.prod-price{font-weight:700;font-size:16px;color:#000}
+.prod-price .won{font-weight:400;font-size:13px}
+.prod-delivery{font-size:11px;font-weight:700;color:var(--green-600)}
+.prod-note{font-size:11px;color:var(--g400);margin-top:4px}
+.more-card{justify-content:center;align-items:center;gap:10px;
+  border:1px dashed var(--g400);border-radius:8px;min-height:112px}
+.more-card:hover{border-color:var(--cta)}
+.more-arrow{width:36px;height:36px;border-radius:50%;background:var(--g100);color:var(--cta);
+  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px}
+.more-card:hover .more-arrow{background:var(--cta);color:#fff}
+.more-text{font-size:13px;font-weight:700;color:var(--g800);text-align:center;line-height:1.4}
+.more-link{display:inline-block;margin-top:10px;font-size:13px;font-weight:700;
+  color:var(--cta);text-decoration:none}
+.more-link:hover{text-decoration:underline}
+
+/* ── 필터 품번 리스트 ── */
+.pn-list{display:flex;flex-wrap:wrap;gap:8px}
+.pn-item{display:flex;flex-direction:column;align-items:flex-start;gap:2px;
+  padding:10px 14px;border:1px solid var(--g300);border-radius:8px;background:#fff;
+  cursor:pointer;font-family:var(--font-body);text-align:left;transition:all .15s}
+.pn-item:hover{border-color:var(--g500)}
+.pn-item[aria-pressed="true"]{background:var(--green-50);border-color:var(--green-500)}
+.pn-item[aria-pressed="true"] .pn-brand{color:var(--green-600)}
+.pn-item[aria-pressed="true"] .pn-num{color:var(--green-700)}
+.pn-item:focus-visible{outline:2px solid var(--cta);outline-offset:2px}
+.pn-brand{font-size:11px;color:var(--g500)}
+.pn-num{font-weight:700;font-size:15px;color:var(--g900)}
+
+/* ── 신뢰도 배지 (GDS Badges: semantic) ── */
+.section-divider{height:1px;background:var(--g200);margin:20px -16px}
+.trust{display:flex;align-items:flex-start;gap:8px;margin-top:16px;padding:12px 14px;
+  border-radius:8px;font-size:12px;line-height:1.6}
+.trust.v{background:var(--green-50);color:var(--green-700)}
+.trust.e{background:var(--orange-50);color:var(--orange-700)}
+.trust .badge{flex:0 0 auto;font-weight:700;font-size:11px;padding:3px 8px;border-radius:4px;
+  background:#fff;margin-top:1px}
+
+footer{margin-top:28px;font-size:11px;color:var(--g400);line-height:1.7}
+.hidden{display:none}
+@media (prefers-reduced-motion:no-preference){
+  .result-card{animation:cardIn .3s ease-out}
+  @keyframes cardIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+}
+
+/* ── 공유 · 정적 페이지 ── */
+.result-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.result-headtxt{min-width:0}
+.share-btn{flex:none;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;
+  border:1px solid var(--g300);border-radius:8px;background:#fff;color:var(--g900);
+  font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.share-btn:hover{border-color:var(--g900)}
+.share-btn:focus-visible{outline:2px solid var(--cta);outline-offset:2px}
+.share-btn svg{width:16px;height:16px}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--g900);color:#fff;
+  padding:12px 18px;border-radius:8px;font-size:13px;z-index:50;max-width:calc(100% - 32px);
+  text-align:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+a.engine-item{text-decoration:none;color:inherit}
+.crumb{margin-top:16px;font-size:12px;color:var(--g700)}
+.crumb a{color:var(--g700)}
+.seo-p{font-size:13px;color:var(--g700);margin:0 0 12px}
+.site-nav{margin-top:28px;padding-top:20px;border-top:1px solid var(--g300)}
+.site-nav h2{font-size:13px;font-weight:700;color:var(--g800);margin-bottom:10px}
+.nav-group{font-size:12px;line-height:2;color:var(--g700)}
+.nav-group strong{color:var(--g900);margin-right:6px}
+.nav-group a{color:var(--g700);margin-right:8px;white-space:nowrap}
