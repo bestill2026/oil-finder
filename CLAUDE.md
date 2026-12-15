@@ -144,3 +144,15 @@ oil-finder/
 - 사용자(사장님)는 UX 기획 배경, 개발 비전공 — 명령어보다 "왜"를 설명하면 좋아함. 정직한 트레이드오프 제시 선호. 예산 0원 원칙(현재까지 총비용 0)
 - 히스토리: 오일파인더로 시작 → 부품 확장하며 마이카핏 리브랜딩 → 로고는 외부 AI 제작본 확정(브랜드 가이드 시트 존재) → E300e 실사용자(사용자의 형) 신고로 PHEV 트림 9종 보강
 - 이전 산출물(claude.ai 세션): oil-finder-update.zip(레포 미러), 로고 에셋(mycarfit_logo_v2.png, mycarfit_icon.png), 브랜드 가이드 이미지
+
+---
+
+## 11. 빌드 파이프라인 변경 (2026-12-15) — 차종별 랜딩 + 공유 기능
+
+- 사이트 빌드는 이제 **`scripts/build_site.py`** 가 담당한다 (기존 `export_ui.py`는 DB→JSON 추출 함수만 제공하는 라이브러리로 재사용됨).
+- 산출물: `index.html`, `car/*.html`(차종·엔진별 172개), `model/*.html`(모델 허브 63개), `assets/`(style.css·app.js·data.js·logo.png·favicon.png), `sitemap.xml`, `robots.txt`. **모두 빌드 산출물 — 직접 수정 금지.**
+- 재빌드 명령 (scripts/ 에서): `python3 coupang_batch.py --dry-run && python3 build_site.py --out .. --site-url https://mycarfit.xyz`
+- 공개 주소/도메인은 `.github/workflows/daily-build.yml` 의 `SITE_URL` 한 줄이 기준 (현재 `https://mycarfit.xyz`).
+- template.html 은 여전히 UI 원본이며, `__DATA__` 등 플레이스홀더는 build_site.py 가 assets/data.js 로 분리한다. 헤더 로고·파비콘(base64)은 빌드 때 assets/ 파일로 추출된다 — **로고 교체는 template.html 의 base64를 바꾸면 된다.**
+- 하위 페이지(car/·model/)는 `PAGE_ROOT`/`PRELOAD_ID`/`PAGE_KIND` 전역값으로 동작한다. 결과 카드 상단 `공유하기` 버튼(모바일 공유 시트, PC는 링크 복사).
+- 이 변경 이후 export_ui.py 로 직접 index.html 을 만들면 하위 페이지·에셋과 어긋나므로 사용하지 말 것.
