@@ -11,7 +11,9 @@ permissions:
   contents: write
 
 env:
+  # ★ 도메인 구매 후 이 한 줄만 새 주소로 바꾸세요 (예: https://내도메인.com)
   SITE_URL: https://mycarfit.xyz
+  # 네이버 서치어드바이저 소유확인 코드가 생기면 아래에 넣으세요 (없으면 비워 두기)
   NAVER_SITE_VERIFICATION: ''
 
 jobs:
